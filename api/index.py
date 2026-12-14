@@ -10,7 +10,9 @@ class handler(CryptoLabHandler):
         parsed = urlparse(self.path)
         route = parse_qs(parsed.query).get("route", [None])[0]
 
-        if route is not None:
+        if route == "__home":
+            self.path = "/"
+        elif route is not None:
             self.path = "/api/" + route.lstrip("/")
 
     def do_GET(self):
