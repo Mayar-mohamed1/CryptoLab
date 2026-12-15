@@ -482,7 +482,7 @@ html .stt button.stn:after{content:"";position:absolute;inset:-9px}html .stt but
 html[data-theme=light] .stt button.stn.cu{box-shadow:0 0 0 4px rgba(73,41,154,.2)}
 .qhud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;font-size:14px}.qhud span{padding:6px 14px;border-radius:30px;border:1px solid var(--ln);background:rgba(232,232,252,.04)}.qhud b{font-size:16px}.qhud .hot{border-color:#f2c86b;color:#f2c86b}.qhud .gn{border-color:var(--ok);color:var(--ok);font-weight:700;animation:pop .4s both}
 .qres{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 18px}.qres div{padding:16px 24px;border-radius:18px;border:1px solid var(--ac);background:rgba(69,237,242,.06)}.qres b{display:block;font:700 30px Syne,sans-serif}.qres span{font-size:13px;color:var(--t2)}
-#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 /* ===== quiz redesign ===== */
 .qz{--bad:#ff6b6b;max-width:860px;margin:0 auto}html[data-theme=light] .qz{--bad:#b3261e}
 .qz-h{text-align:center;margin-bottom:30px}.qz-h h1{margin:6px 0 10px}.qz-h p{margin:0 auto;max-width:520px}.qz-h .qbest{margin-top:12px;color:var(--ac)}
@@ -695,7 +695,7 @@ let aiReady=false,hist=[],busy=0,beginnerMode=false;
 const SECRET_FIELD_KEYS=new Set(['d','a','b','x','k','key','wk','des','sdes','vk']);
 const tmod=document.getElementById('tmod'),tbeg=document.getElementById('tbeg'),tclr=document.getElementById('tclr'),tqk=document.getElementById('tqk'),tsend=document.getElementById('tsend');
 
-(async()=>{try{const h=await api('/api/ai/health');aiReady=!!h.ok;tb.hidden=!aiReady;if(tmod&&h.model)tmod.textContent=h.configured?h.model:'API key needed';if(aiReady&&location.hash=='#compare')cmp()}catch(_){}})();
+(async()=>{try{const h=await api('/api/ai/health');aiReady=!!h.ok;tb.hidden=!aiReady;if(tmod&&h.model)tmod.textContent=h.configured?h.model:'API key needed'}catch(_){}})();
 
 const fmtTime=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 
@@ -954,11 +954,8 @@ const ROWS=['Type','Key','Block / input','Output','Security today','Speed','Typi
 function cmp(){const t=new Set(sel.map(i=>CMP[i][0]));
  $m.innerHTML=`<div class="lbl">Comparison Lab</div><h1>Compare algorithms</h1><p class="muted" style="margin:0 0 18px">Pick two or more.</p><div class="ctl">${AL.map(a=>`<button class="tg" aria-pressed="${sel.includes(a.id)}" data-t="${a.id}">${a.name}</button>`).join('')}</div>
  ${sel.length<2?'<p class="muted" style="margin-top:24px">Select at least two algorithms.</p>':`${t.size>1?'<div class="warn">These belong to different categories, so they solve different problems — e.g. a hash cannot be decrypted, and key agreement does not encrypt. Compare them by purpose, not by strength alone.</div>':''}
- <div class="tw"><table><thead><tr><th></th>${sel.map(i=>`<th>${AL.find(a=>a.id==i).name}</th>`).join('')}</tr></thead><tbody>${ROWS.map((l,k)=>`<tr><th>${l}</th>${sel.map(i=>`<td>${CMP[i][k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- ${aiReady?`<div class="box" style="margin-top:28px"><h2>Which fits my scenario?</h2><form id="cf" class="ctl"><input id="ci" aria-label="Describe your scenario" placeholder="e.g. storing user passwords" style="flex:1;min-width:220px;font-family:Figtree,sans-serif"><button class="pri">Ask AI</button></form><div id="ca" class="ma" style="margin-top:14px"></div></div>`:''}`}`;
- $m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;sel=sel.includes(i)?sel.filter(x=>x!=i):[...sel,i];cmp()});
- const cf=document.getElementById('cf');if(cf)cf.onsubmit=async e=>{e.preventDefault();const q=ci.value.trim();if(!q)return;ca.innerHTML='<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
-  try{const r=await api('/api/ai/explain',{action:'scenario',context:{page:'compare',selectedAlgorithms:sel.map(id=>AL.find(a=>a.id==id)?.name||id),comparisonTable:sel.map(i=>({name:AL.find(a=>a.id==i).name,facts:Object.fromEntries(ROWS.map((l,k)=>[l,CMP[i][k]]))}))},question:q,beginnerMode});ca.setAttribute('dir','auto');ca.innerHTML=renderMd(r.reply);bindCodeCopy(ca)}catch(err){ca.textContent=String(err||'The AI is unavailable right now.')}}}
+ <div class="tw"><table><thead><tr><th></th>${sel.map(i=>`<th>${AL.find(a=>a.id==i).name}</th>`).join('')}</tr></thead><tbody>${ROWS.map((l,k)=>`<tr><th>${l}</th>${sel.map(i=>`<td>${CMP[i][k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}`;
+ $m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=b.dataset.t;sel=sel.includes(i)?sel.filter(x=>x!=i):[...sel,i];cmp()})}
 
 // ===== Helpers =====
 const hx=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
